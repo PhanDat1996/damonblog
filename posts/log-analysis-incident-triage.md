@@ -1,16 +1,17 @@
 ---
 title: "Log Analysis for Incident Triage: Find the First Failure"
 date: "2026-04-20"
-updated: "2026-10-28"
-excerpt: "Alerts firing, error rate climbing, logs everywhere. A triage order for production outages: scope it, read NGINX and app logs, and build the timeline."
+updated: "2026-11-30"
+excerpt: "A lab-tested triage order for outages: per-minute error rates, why NGINX shows 502 instead of 504, the WARNING that held the cause, and journald's silent drops."
 tags: ["logs", "debugging", "incident", "troubleshooting", "security-ops"]
 featured: false
 category: "linux"
+lab: true
 ---
 
 The alert fires at 14:24. The error rate is at 12%, Slack is filling up, and you have NGINX logs, application logs, database logs and the journal on four different hosts. Reading them top to bottom is how you lose the first 30 minutes.
 
-Triage is a different job from log analysis after the fact. You aren't trying to understand everything. You're trying to answer three questions fast: **what is failing, since when, and which component failed first.** This post is the order to do it in.
+Triage is a different job from log analysis after the fact. You aren't trying to understand everything. You're trying to answer three questions fast: **what is failing, since when, and which component failed first.** This post is the order to do it in. The key commands below were run against real logs from a lab incident (NGINX 1.24, PostgreSQL 16, four app instances, a bad deploy), and the [lab section](#lab-a-bad-deploy-that-broke-on-rollback) at the end walks through it. The 28 Oct samples in the main text are illustrations; the lab output is in the lab section. Several of the results were not what the textbook version predicts.
 
 For the Linux system side (journald, kernel, OOM, disk errors), see the [Linux log analysis guide](/blog/linux-log-analysis-guide). For suspected attacks, see [security log analysis](/blog/log-analysis-security-windows-webserver).
 
@@ -74,6 +75,10 @@ awk '{m=substr($4,2,17); t[m]++; if ($9 ~ /^5/) e[m]++}
 
 It started at 14:23. Now everything you read is anchored to that minute.
 
+Read the `total` column too, not just the percentage. Failed requests are often fast: a 502 from NGINX takes microseconds, so clients and retry loops send many more of them. In one lab run, the minute the backends went down showed `total=729137` against 24,500–29,400 in a normal minute, 96.8% of it 5xx. The spike in volume is a symptom, not a traffic surge, and a raw "number of 5xx" alert will overstate the incident.
+
+`sort` works here because all the lines are from one day. Across a month boundary, `01/Nov` sorts before `31/Oct`; convert to ISO dates if your window crosses one.
+
 **Which status, which endpoints:**
 
 ```bash
@@ -89,13 +94,15 @@ The status code is your first real clue:
 
 | Status | Usually means |
 |---|---|
-| `502` | NGINX reached the backend but the connection was refused, reset or closed early. Backend down, crashing or restarting. |
+| `502` | NGINX reached the backend but the connection was refused, reset or closed early. Backend down, crashing or restarting. **Also** every server in the upstream group marked failed (`no live upstreams`), which is often what slow backends turn into. |
 | `504` | NGINX connected but the backend didn't answer within `proxy_read_timeout`. Backend alive but slow, often waiting on its own dependency. |
 | `503` | Often deliberate: rate limiting (`limit_req`), maintenance, or no healthy upstream in a load balancer. |
 | `500` | The backend answered, and its answer was an error. The cause is in the application log. |
 | `499` | The client gave up before NGINX responded. Lots of these = slowness that users notice. |
 
 (The string comparison on `$4` works because the timestamps share the same day and month. It's a quick filter, not a parser.)
+
+Don't read "no 504s" as "nothing was slow". With more than one server in the `upstream` block, NGINX's defaults (`proxy_next_upstream error timeout`, `max_fails=1`, `fail_timeout=10s`) retry a timed-out GET on the next server and take the slow one out of rotation. In the lab, slow backends produced 234 `(110: Connection timed out)` errors in the error log and **zero 504s** in the access log. Users got 6,722 502s instead, matching the 6,722 `no live upstreams` lines. The status code told the wrong story; the error log told the right one.
 
 ---
 
@@ -133,6 +140,15 @@ grep -E "^2026/10/28 14:2" /var/log/nginx/error.log \
 | `upstream prematurely closed connection` | Backend closed without a full response. Same family as 104. |
 | `no live upstreams while connecting to upstream` | Every server in the upstream block is marked failed. It's a consequence, not a cause. Look at the earlier errors. |
 
+`no live upstreams` floods the count once it starts. In the lab it was 6,722 of 7,088 matched error messages, and on a heavier run, between 22:00 and 22:09 alone, 154,857 lines against 645 timeouts. Those lines also carry the upstream *group* name (`upstream: "http://orders_api/..."`), not a server address, so they swamp the per-backend count too. Filter them out to see what happened before every server was marked down:
+
+```bash
+grep -E "^2026/10/28 14:2" /var/log/nginx/error.log | grep -v "no live upstreams" \
+  | grep -oE "\([0-9]+: [^)]*\)|prematurely closed" | sort | uniq -c | sort -rn
+```
+
+Group by minute as well, because the errno that comes *first* matters more than the one that's most common. In the heavy lab run, every `no live upstreams` burst was preceded by `(110: Connection timed out)` lines, in the same minute or the one before.
+
 If one backend IP dominates, go to that host. If all of them fail equally, suspect a shared dependency. The [NGINX 502 guide](/blog/nginx-502-under-load) goes deeper on each of these.
 
 ---
@@ -146,10 +162,10 @@ grep -n "2026-10-28 14:2[2-3]" /var/log/myapp/app.log | grep -E "ERROR|WARN|FATA
 journalctl -u myapp --since "14:22" --until "14:25" --no-pager | head -50
 ```
 
-Then group the messages, so 4,000 lines become 5 patterns:
+Then group the messages, so 4,000 lines become 5 patterns. Include warnings:
 
 ```bash
-grep "ERROR" /var/log/myapp/app.log \
+grep -E "WARN|ERROR|FATAL" /var/log/myapp/app.log \
   | sed -E 's/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/<id>/g; s/([0-9]{1,3}\.){3}[0-9]{1,3}/<ip>/g; s/[0-9]+/<n>/g' \
   | sort | uniq -c | sort -rn | head
 ```
@@ -161,6 +177,8 @@ grep "ERROR" /var/log/myapp/app.log \
 ```
 
 The top line is the story: the app can't get a database connection. The app is the victim; the database (or the pool) is the next place to look.
+
+Why include `WARN`: in the lab, the cause was logged as a warning. The app retried failed database connections and logged each failure at WARNING (`remaining connection slots are reserved...`, 15,429 lines). It logged an ERROR (`could not acquire connection`, 72 lines) only when a request gave up after 5 seconds. `grep "ERROR"` showed the symptom and hid the cause. Many libraries do the same with retries, so count warnings during triage.
 
 For a stack trace, show what follows the first occurrence:
 
@@ -193,7 +211,8 @@ When the app log says "timeout" or "could not connect", the cause is one hop fur
 ```
 # PostgreSQL
 FATAL:  sorry, too many clients already
-FATAL:  remaining connection slots are reserved for non-replication superuser connections
+FATAL:  remaining connection slots are reserved for roles with the SUPERUSER attribute   (PostgreSQL 16+)
+FATAL:  remaining connection slots are reserved for non-replication superuser connections   (15 and older)
 LOG:  duration: 18342.117 ms  statement: SELECT ... FROM orders ...   (needs log_min_duration_statement)
 
 # Kernel on the DB host
@@ -208,10 +227,17 @@ Also check the boring layers on the affected host, because they cause a lot of i
 ```bash
 df -h; df -i                                          # full disk or out of inodes
 journalctl -k --since "14:15" | grep -iE "oom|i/o error|blocked for more"
-journalctl --since "14:15" | grep -i "Suppressed"     # journald dropped messages (rate limit)
+journalctl -t systemd-journald --since "14:15" | grep Suppressed   # journald dropped messages
 ```
 
-That last one matters: journald rate-limits noisy services by default (`RateLimitBurst=10000` per `RateLimitIntervalSec=30s`). A line like `Suppressed 4821 messages from myapp.service` means part of your evidence is missing for that window.
+That last one matters: journald rate-limits each service (`RateLimitBurst=10000` per `RateLimitIntervalSec=30s` by default, and the burst is scaled up with free disk space). A line like `Suppressed 2500 messages from myapp.service` means part of your evidence is missing for that window.
+
+Two things the lab showed about it on systemd 255:
+
+- The limit wasn't 10,000. A service that printed 30,000 lines at once and exited kept 27,501 of them in the journal, because of the disk-space scaling. Don't assume a fixed number.
+- The `Suppressed` line is written when the service logs again *after* the 30-second window. A service that logged 30,000 lines and then went quiet (or crashed) lost 2,499 lines with **no** `Suppressed` message at all. A second service that printed the same 30,000 lines, slept 32 seconds and logged one more line got `Suppressed 2500 messages from chatty2.service` at that moment (27,500 of its burst lines kept). If a service went silent right at the interesting point, compare its line count with its expected rate before trusting the journal.
+
+Grep with `-t systemd-journald` rather than the whole journal: a plain `journalctl | grep -i suppressed` also matches unrelated lines, such as a logged `sudo` command that happens to contain the word.
 
 ---
 
@@ -222,7 +248,7 @@ Write each finding down with its source as soon as you find it, all in the same 
 ```
 14:21:40  deploy   orders-api v2.4.1 rolled out (CI log)
 14:22:55  app      first "could not acquire connection within 5000ms" (app.log, host api-2)
-14:23:02  postgres first "sorry, too many clients already" (postgresql.log)
+14:23:02  postgres first "remaining connection slots are reserved..." (postgresql.log)
 14:23:11  nginx    first upstream timed out to 10.0.2.15:8080 (error.log)
 14:23:45  alert    5xx rate > 5% (monitoring)
 14:31:22  action   rollback started
@@ -235,6 +261,44 @@ Two cautions:
 
 - **The first error in the window isn't automatically the cause.** Noisy services log errors all day. The cause is the first event that is *new*. Compare with the same window yesterday.
 - **Symptoms can be logged before the cause.** A connection pool can log timeouts seconds before the DB logs the refusal, depending on timeouts and buffering. Use the timeline to form a hypothesis, then confirm it (here: count DB connections against `max_connections`).
+
+---
+
+## Lab: a bad deploy that broke on rollback
+
+> **Lab environment:** Ubuntu 24.04.4 LTS test VM `lab01`, NGINX 1.24.0 (`proxy_read_timeout 4s`, four servers in one `upstream`, otherwise defaults), PostgreSQL 16.15 with `max_connections = 30`, systemd 255. The app is a small Python stand-in: each of four instances keeps a connection pool, retries failed DB connections for up to 5 seconds (logging each failure at WARNING), then logs an ERROR and returns 500. Load came from `ab -c 40` plus a `curl --max-time 3` client in a loop. Version v2.4.0 uses a pool of 6 per instance (24 connections), v2.4.1 a pool of 20 (80). Captured 30 Nov 2026; output copied from the terminal. Two earlier runs are quoted in the sections above where noted: one restarted all four instances at once (the 729,137-request minute), and one used heavier load that broke even v2.4.0 (the 154,857 `no live upstreams` lines up to 22:09), so its baseline was not clean enough for the timeline below.
+
+The edge view first. A rolling deploy of v2.4.1 finished at 22:14:42 and nothing happened at the edge: zero 5xx for four minutes. Errors started at 22:18, the minute the **rollback** began:
+
+![Terminal on lab01: deploy log shows v2.4.1 rollout started 22:14:22 and rollback started 22:18:02; the per-minute awk shows 0 5xx from 22:12 to 22:17, then 38.1% at 22:18, 26.6% at 22:19 and 8.9% at 22:20](/images/lab-triage-error-rate-per-minute.jpg)
+
+Read naively, the rollback caused the outage. The NGINX logs say users saw 502s from `no live upstreams`, and no 504s at all:
+
+![Terminal on lab01: error log grouping shows 6722 no live upstreams, 234 connection timed out, 89 prematurely closed, 41 connection refused and 2 connection reset; the access log status breakdown shows 88227 200, 6722 502 and 48 499, with no 504](/images/lab-triage-nginx-errno-status.jpg)
+
+The app log has the real start. Grouping only `ERROR` lines shows 72 "could not acquire connection" errors. Grouping everything except `INFO` shows 15,429 PostgreSQL refusals at WARNING, starting at 22:14:34, twelve seconds after the deploy began, at about 4,270 a minute until the rollback:
+
+![Terminal on lab01: app.log per-minute counts show WARNING lines from 22:14 to 22:18 and ERROR lines mainly at 22:18 and 22:19; grouping all non-INFO lines shows 15429 WARNING connect failed remaining connection slots are reserved for roles with the SUPERUSER attribute and 72 ERROR could not acquire connection; grep ERROR alone shows only the 72; the first warning, the first PostgreSQL FATAL and the first ERROR are all at 22:14:34](/images/lab-triage-app-log-warning-vs-error.jpg)
+
+The timeline, built the way section 6 describes:
+
+```
+22:14:22  deploy   v2.4.1 rollout started (pool 6 -> 20 per instance)
+22:14:22  nginx    first error: upstream prematurely closed (instance restarting; retried, no 5xx)
+22:14:34  app      first ERROR could not acquire connection (request waiting since ~22:14:29)
+22:14:34  postgres first FATAL "remaining connection slots are reserved..." (postgresql log)
+22:14:34  app      first WARNING connect failed (app.log)
+22:14-22:17        ~4,270 DB refusals a minute; 0 5xx at the edge (retries hid it)
+22:18:02  deploy   rollback to v2.4.0 started
+22:18:12  nginx    first 502 to users (access.log)
+22:18-22:20        38.1%, 26.6%, 8.9% 5xx per minute
+```
+
+The NGINX error at 22:14:22 and the first app ERROR are what a rolling restart normally causes: a restarting instance drops its in-flight requests and the others queue for a moment. The first event that the restart doesn't explain is the PostgreSQL refusal at 22:14:34, and it belongs to the deploy, not the rollback. The four v2.4.1 instances wanted up to 80 connections from a database that allows 27 for normal roles. The app's retries and NGINX's next-upstream retries kept that invisible at the edge until the rollback restarted instances one by one. Each restarted instance came back with an empty pool while the v2.4.1 instances still running held the database's slots, and it couldn't get a connection. That last step is our reading of the logs: the app log doesn't record which instance logged each line, so the lab doesn't prove it per instance. Either way the fix is the same: size `pool × instances` below `max_connections` minus the reserved slots, and alert on the WARNING rate, not only on 5xx.
+
+Finally, the journald rate limit from section 5:
+
+![Terminal on lab01: systemd 255; a service that printed a 30000-line burst plus one later line has 27501 lines in the journal; the journald message Suppressed 2500 messages from chatty2.service appears at 22:21:25 only after the service logged again](/images/lab-journald-suppressed-messages.jpg)
 
 ---
 
@@ -251,8 +315,8 @@ Two cautions:
 
 1. Start time from monitoring, last change, blast radius, clocks in sync.
 2. Access log: error rate per minute, status code mix, failing endpoints.
-3. Error log: errno and upstream address. 502 vs 504 points you to "down" vs "slow".
-4. App log at the same second, grouped into patterns.
+3. Error log: errno and upstream address, with `no live upstreams` filtered out. A 502 can still mean "slow".
+4. App log at the same second, grouped into patterns. Include WARN, not just ERROR.
 5. Dependencies and the host: DB, disk, OOM, journald suppression.
 6. Timeline in one timezone. The cause is the first *new* abnormal event.
 
