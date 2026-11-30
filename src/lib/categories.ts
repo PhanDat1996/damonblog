@@ -8,6 +8,8 @@ export interface CategoryConfig {
   metaDescription: string;
   intro: string[];
   primaryKeywords: string[];
+  /** Optional "start from the symptom" map shown above the post grid. */
+  symptomMap?: { heading: string; items: { symptom: string; href: string }[] }[];
 }
 
 export const CATEGORIES: Record<Category, CategoryConfig> = {
@@ -41,8 +43,49 @@ export const CATEGORIES: Record<Category, CategoryConfig> = {
     intro: [
       'Notes on Linux problems that show up on servers: high CPU or load, memory growth and the OOM killer, processes stuck in D state, file descriptor limits and services that fail to start.',
       'Most posts start from the symptom and work through the commands that narrow it down, using tools already on the box: ps, top, ss, lsof, strace and journalctl.',
+      'Posts marked lab-tested were reproduced on Ubuntu 24.04 or 26.04 test machines, and the output in them is copied from those runs. Where the lab disagreed with the usual advice, the post says so.',
     ],
     primaryKeywords: ['linux troubleshooting', 'linux commands', 'linux debug', 'systemd', 'linux performance'],
+    symptomMap: [
+      {
+        heading: 'CPU, load and memory',
+        items: [
+          { symptom: 'CPU alert, or load above the core count', href: '/blog/linux-high-cpu-usage-guide' },
+          { symptom: 'Load is high but the CPU is idle', href: '/blog/linux-process-states-guide' },
+          { symptom: 'The box is slow and you don\'t know where to start', href: '/blog/linux-performance-troubleshooting-guide' },
+          { symptom: 'Memory keeps growing', href: '/blog/linux-memory-leak-troubleshooting' },
+          { symptom: 'A process was "Killed" with no error', href: '/blog/linux-oom-killer-explained' },
+        ],
+      },
+      {
+        heading: 'Files and disks',
+        items: [
+          { symptom: 'EMFILE: too many open files', href: '/blog/too-many-open-files-linux-fix' },
+          { symptom: 'Disk full, or df and du disagree', href: '/blog/check-disk-usage-linux-du-df' },
+          { symptom: 'Read-only file system', href: '/blog/linux-read-only-file-system-fix' },
+          { symptom: 'Permission denied', href: '/blog/permission-denied-linux-fix-chmod-chown' },
+        ],
+      },
+      {
+        heading: 'Network',
+        items: [
+          { symptom: 'ssh: connection refused', href: '/blog/ssh-connection-refused-linux-fix' },
+          { symptom: 'Can\'t connect to a service', href: '/blog/cannot-connect-to-server-linux-troubleshooting' },
+          { symptom: 'DNS names don\'t resolve', href: '/blog/dns-not-resolving-linux-fix' },
+          { symptom: 'Thousands of sockets in TIME_WAIT', href: '/blog/linux-time-wait-explained' },
+          { symptom: 'Connection reset right after Client Hello', href: '/blog/tls-connection-reset-sni-blocking' },
+        ],
+      },
+      {
+        heading: 'Jobs, logs and incidents',
+        items: [
+          { symptom: 'A cron job didn\'t run', href: '/blog/linux-cron-job-not-running' },
+          { symptom: 'Logs aren\'t rotating', href: '/blog/logrotate-not-working' },
+          { symptom: 'Outage in progress: find what failed first', href: '/blog/log-analysis-incident-triage' },
+          { symptom: 'A process hangs and you need to see what it\'s doing', href: '/blog/strace-tutorial-linux' },
+        ],
+      },
+    ],
   },
   security: {
     slug: 'security',

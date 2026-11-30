@@ -1,7 +1,7 @@
 ---
 title: "NGINX Upstream Keepalive: Stop Port Exhaustion 502s"
 date: "2026-04-20"
-updated: "2026-10-31"
+updated: "2026-11-30"
 excerpt: "Lab-tested NGINX upstream keepalive: why keepalive alone still churns connections, the 502s a half config hides behind retries, and how to verify reuse."
 tags: ["nginx", "infrastructure", "production", "networking", "troubleshooting"]
 featured: true
@@ -73,6 +73,14 @@ Requests/sec:   4798.18
 | `/full/` | 4,798 | 64 | ~750 | 35 |
 
 `keepalive 16` alone and `keepalive` + HTTP/1.1 behaved exactly like no keepalive: one connection per request. Only the full config reused connections.
+
+### Same result on NGINX 1.24 (Ubuntu 24.04)
+
+Ubuntu 24.04 LTS still ships NGINX 1.24.0, so the four-location test was repeated there on 30 Nov 2026: a separate 4-vCPU Ubuntu 24.04.4 VM, kernel 6.8.0-117, wrk 4.1.0, the same `wrk -t2 -c20 -d10s` per location, and Python HTTP/1.1 backends with `TCP_NODELAY` that send `Connection: close` back when NGINX asks for it. Absolute numbers differ from the 1.28 run because it's a different machine; the pattern doesn't:
+
+![Terminal on lab01 running NGINX 1.24.0: the test config with four upstreams, then wrk results: none, only and http11 each used one backend connection per request (about 75,000 to 77,000 connections) at about 7,500 req/s with 11,000–12,000 sockets in TIME_WAIT, while full used 283 connections for 268,819 requests at 26,615 req/s with 253 in TIME_WAIT](/images/lab-nginx-upstream-keepalive-1-24.jpg)
+
+The `/full/` run averaged about 950 requests per backend connection. That's consistent with `keepalive_requests`: NGINX closes a cached connection after 1,000 requests by default, so even a working keepalive setup opens a new connection now and then and leaves a few hundred TIME_WAIT sockets on a busy upstream. That's expected and not a sign of broken reuse.
 
 The reason is in what NGINX sends upstream. By default it uses HTTP/1.0 and sets its own `Connection: close` header. HTTP/1.1 alone doesn't help, because NGINX still sends `Connection: close` and the backend hangs up after the response. `proxy_set_header Connection ""` removes that header.
 

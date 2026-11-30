@@ -39,6 +39,7 @@ export default function CategoryPage({ category }: { category: Category }) {
   const posts = allPosts.filter((p) => p.category === category);
   const others = VALID_CATEGORIES.filter((c) => c !== category);
   const latest = posts[0];
+  const labPosts = posts.filter((p) => p.lab && !p.noindex);
 
   return (
     <div className="space-y-12">
@@ -80,6 +81,53 @@ export default function CategoryPage({ category }: { category: Category }) {
           ))}
         </div>
       </header>
+
+      {/* Symptom map: a curated way in, so the page is more than a post list */}
+      {config.symptomMap && (
+        <section aria-labelledby="symptom-map-heading" className="space-y-5">
+          <h2 id="symptom-map-heading" className="font-mono text-sm font-semibold text-zinc-300">
+            Start from the symptom
+          </h2>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {config.symptomMap.map((group) => (
+              <div key={group.heading} className="rounded-xl border border-zinc-800/60 bg-zinc-900/30 p-5 space-y-3">
+                <h3 className="font-mono text-xs uppercase tracking-widest text-zinc-500">{group.heading}</h3>
+                <ul className="space-y-2">
+                  {group.items.map(({ symptom, href }) => (
+                    <li key={href}>
+                      <Link href={href} className="text-sm text-zinc-300 hover:text-green-400 transition-colors">
+                        <span className="font-mono text-green-500" aria-hidden="true">→ </span>
+                        {symptom}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Lab-tested posts in this category */}
+      {labPosts.length > 0 && (
+        <section aria-labelledby="lab-posts-heading" className="space-y-3">
+          <h2 id="lab-posts-heading" className="font-mono text-sm font-semibold text-zinc-300">
+            Lab-tested ({labPosts.length})
+          </h2>
+          <p className="max-w-2xl text-sm text-zinc-400 leading-relaxed">
+            Reproduced on a test machine, with real command output and terminal screenshots.
+          </p>
+          <ul className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
+            {labPosts.map((p) => (
+              <li key={p.slug}>
+                <Link href={`/blog/${p.slug}`} className="text-sm text-zinc-300 hover:text-green-400 transition-colors">
+                  {p.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {/* Posts */}
       <section aria-labelledby="category-posts-heading" className="space-y-5">
