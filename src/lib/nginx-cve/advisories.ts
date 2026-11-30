@@ -3,7 +3,7 @@
 
 import type { Advisory } from './types.ts';
 
-export const ADVISORIES_UPDATED = "2026-11-23";
+export const ADVISORIES_UPDATED = "2026-11-30";
 export const LATEST_MAINLINE_VERSION = "1.31.10";
 export const LATEST_STABLE_VERSION = "1.30.8";
 
@@ -11,7 +11,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2026-132779",
     "title": "Excessive CPU usage in TLS 1.3 with ssl_early_data",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://my.f5.com/manage/s/article/K000163947",
     "notVulnerable": [
       "1.31.10",
@@ -28,7 +28,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2026-123634",
     "title": "Use-after-free during response processing in resolver",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://my.f5.com/manage/s/article/K000163925",
     "notVulnerable": [
       "1.31.9",
@@ -45,7 +45,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2026-123007",
     "title": "Memory corruption in HTTP/2 flow control",
-    "severity": "major",
+    "severity": "",
     "advisoryUrl": "https://my.f5.com/manage/s/article/K000163926",
     "notVulnerable": [
       "1.31.9",
@@ -62,7 +62,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2026-121810",
     "title": "Use-after-free in HTTP/3",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://my.f5.com/manage/s/article/K000163927",
     "notVulnerable": [
       "1.31.9",
@@ -79,7 +79,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2026-123633",
     "title": "Use-after-free in HTTP/2",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://my.f5.com/manage/s/article/K000163928",
     "notVulnerable": [
       "1.31.9",
@@ -96,7 +96,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2026-118899",
     "title": "Infinite loop while reading client request body over TLS 1.3",
-    "severity": "major",
+    "severity": "",
     "advisoryUrl": "https://my.f5.com/manage/s/article/K000163930",
     "notVulnerable": [
       "1.31.9",
@@ -113,7 +113,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2026-113425",
     "title": "Use-after-free in mail proxy module",
-    "severity": "major",
+    "severity": "",
     "advisoryUrl": "https://my.f5.com/manage/s/article/K000163931",
     "notVulnerable": [
       "1.31.9",
@@ -130,7 +130,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2026-120993",
     "title": "NULL pointer dereference when using PROXY protocol version 2",
-    "severity": "low",
+    "severity": "",
     "advisoryUrl": "https://my.f5.com/manage/s/article/K000163932",
     "notVulnerable": [
       "1.31.9"
@@ -146,7 +146,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2026-125283",
     "title": "Buffer overflow when using alias with try_files",
-    "severity": "low",
+    "severity": "",
     "advisoryUrl": "https://my.f5.com/manage/s/article/K000163933",
     "notVulnerable": [
       "1.31.9",
@@ -163,7 +163,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2026-120967",
     "title": "SNI bypass when using client certificate validation in stream",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://my.f5.com/manage/s/article/K000163934",
     "notVulnerable": [
       "1.31.9",
@@ -180,7 +180,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2026-123640",
     "title": "Insufficient validation in stream ssl_preread module",
-    "severity": "low",
+    "severity": "",
     "advisoryUrl": "https://my.f5.com/manage/s/article/K000163935",
     "notVulnerable": [
       "1.31.9",
@@ -197,7 +197,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2026-15176",
     "title": "Buffer overflow when using alias with rewrite",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://my.f5.com/manage/s/article/K000162416",
     "notVulnerable": [
       "1.31.7",
@@ -214,7 +214,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2026-93479",
     "title": "Buffer overflow in script evaluation",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://my.f5.com/manage/s/article/K000162607",
     "notVulnerable": [
       "1.31.7",
@@ -235,7 +235,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2026-95101",
     "title": "Request body injection in HTTP/3",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://my.f5.com/manage/s/article/K000162613",
     "notVulnerable": [
       "1.31.7",
@@ -252,7 +252,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2026-97629",
     "title": "Session forgery when using TLS session tickets",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://my.f5.com/manage/s/article/K000162606",
     "notVulnerable": [
       "1.31.7",
@@ -269,7 +269,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2026-97205",
     "title": "Use-after-free when using asynchronous file I/O (AIO)",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://my.f5.com/manage/s/article/K000162608",
     "notVulnerable": [
       "1.31.7",
@@ -286,7 +286,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2026-90439",
     "title": "Buffer overflow when using ngx_http_v3_module",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://my.f5.com/manage/s/article/K000162604",
     "notVulnerable": [
       "1.31.6",
@@ -303,7 +303,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2026-42533",
     "title": "Buffer overflow when using map and regex",
-    "severity": "major",
+    "severity": "",
     "advisoryUrl": "https://my.f5.com/manage/s/article/K000162097",
     "notVulnerable": [
       "1.31.3",
@@ -320,7 +320,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2026-60005",
     "title": "Memory disclosure when using ngx_http_slice_module",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://my.f5.com/manage/s/article/K000162100",
     "notVulnerable": [
       "1.31.3",
@@ -337,7 +337,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2026-56434",
     "title": "Use-after-free when using ngx_http_ssi_module",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://my.f5.com/manage/s/article/K000162098",
     "notVulnerable": [
       "1.31.3",
@@ -354,7 +354,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2026-42530",
     "title": "Use-after-free in HTTP/3",
-    "severity": "major",
+    "severity": "",
     "advisoryUrl": "https://my.f5.com/manage/s/article/K000161616",
     "notVulnerable": [
       "1.31.2"
@@ -370,7 +370,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2026-42055",
     "title": "Buffer overflow in the ngx_http_proxy_v2_module and ngx_http_grpc_module",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://my.f5.com/manage/s/article/K000161584",
     "notVulnerable": [
       "1.31.2",
@@ -387,7 +387,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2026-48142",
     "title": "Buffer overread in the ngx_http_charset_module",
-    "severity": "low",
+    "severity": "",
     "advisoryUrl": "https://my.f5.com/manage/s/article/K000161585",
     "notVulnerable": [
       "1.31.2",
@@ -404,7 +404,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2026-9256",
     "title": "Buffer overflow in the ngx_http_rewrite_module",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://my.f5.com/manage/s/article/K000161377",
     "notVulnerable": [
       "1.31.1",
@@ -421,7 +421,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2026-42926",
     "title": "HTTP/2 request injection in the ngx_http_proxy_module",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://my.f5.com/manage/s/article/K000161131",
     "notVulnerable": [
       "1.31.0",
@@ -438,7 +438,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2026-42945",
     "title": "Buffer overflow in the ngx_http_rewrite_module",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://my.f5.com/manage/s/article/K000161019",
     "notVulnerable": [
       "1.31.0",
@@ -455,7 +455,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2026-42946",
     "title": "Buffer overread in the ngx_http_scgi_module and ngx_http_uwsgi_module",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://my.f5.com/manage/s/article/K000161027",
     "notVulnerable": [
       "1.31.0",
@@ -472,7 +472,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2026-42934",
     "title": "Buffer overread in the ngx_http_charset_module",
-    "severity": "low",
+    "severity": "",
     "advisoryUrl": "https://my.f5.com/manage/s/article/K000161028",
     "notVulnerable": [
       "1.31.0",
@@ -489,7 +489,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2026-40460",
     "title": "HTTP/3 address spoofing",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://my.f5.com/manage/s/article/K000161068",
     "notVulnerable": [
       "1.31.0",
@@ -506,7 +506,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2026-40701",
     "title": "resolver use-after-free in OCSP",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://my.f5.com/manage/s/article/K000161021",
     "notVulnerable": [
       "1.31.0",
@@ -523,7 +523,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2026-27654",
     "title": "Buffer overflow in ngx_http_dav_module",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://my.f5.com/manage/s/article/K000160382",
     "notVulnerable": [
       "1.29.7",
@@ -540,7 +540,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2026-27784",
     "title": "Buffer overflow in the ngx_http_mp4_module",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://my.f5.com/manage/s/article/K000160364",
     "notVulnerable": [
       "1.29.7",
@@ -557,7 +557,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2026-32647",
     "title": "Buffer overflow in the ngx_http_mp4_module",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://my.f5.com/manage/s/article/K000160366",
     "notVulnerable": [
       "1.29.7",
@@ -574,7 +574,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2026-27651",
     "title": "NULL pointer dereference while using CRAM-MD5 or APOP",
-    "severity": "low",
+    "severity": "",
     "advisoryUrl": "https://my.f5.com/manage/s/article/K000160383",
     "notVulnerable": [
       "1.29.7",
@@ -591,7 +591,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2026-28753",
     "title": "Injection in auth_http and XCLIENT",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://my.f5.com/manage/s/article/K000160367",
     "notVulnerable": [
       "1.29.7",
@@ -608,7 +608,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2026-28755",
     "title": "OCSP result bypass in stream",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://my.f5.com/manage/s/article/K000160368",
     "notVulnerable": [
       "1.29.7",
@@ -625,7 +625,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2026-1642",
     "title": "SSL upstream injection",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://my.f5.com/manage/s/article/K000159824",
     "notVulnerable": [
       "1.29.5",
@@ -642,7 +642,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2025-53859",
     "title": "Buffer overread in the ngx_mail_smtp_module",
-    "severity": "low",
+    "severity": "",
     "advisoryUrl": "https://my.f5.com/manage/s/article/K000152786",
     "notVulnerable": [
       "1.29.1"
@@ -658,7 +658,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2025-23419",
     "title": "SSL session reuse vulnerability",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://mailman.nginx.org/pipermail/nginx-announce/2025/NYEUJX7NCBCGJGXDFVXNMAAMJDFSE45G.html",
     "notVulnerable": [
       "1.27.4",
@@ -675,7 +675,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2024-7347",
     "title": "Buffer overread in the ngx_http_mp4_module",
-    "severity": "low",
+    "severity": "",
     "advisoryUrl": "https://mailman.nginx.org/pipermail/nginx-announce/2024/UUOCLLONPR6244YQYU65PO5LB7JDYCWM.html",
     "notVulnerable": [
       "1.27.1",
@@ -692,7 +692,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2024-32760",
     "title": "Buffer overwrite in HTTP/3",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://mailman.nginx.org/pipermail/nginx-announce/2024/GMY32CSHFH6VFTN76HJNX7WNEX4RLHF6.html",
     "notVulnerable": [
       "1.27.0",
@@ -713,7 +713,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2024-31079",
     "title": "Stack overflow and use-after-free in HTTP/3",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://mailman.nginx.org/pipermail/nginx-announce/2024/GMY32CSHFH6VFTN76HJNX7WNEX4RLHF6.html",
     "notVulnerable": [
       "1.27.0",
@@ -734,7 +734,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2024-35200",
     "title": "NULL pointer dereference in HTTP/3",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://mailman.nginx.org/pipermail/nginx-announce/2024/GMY32CSHFH6VFTN76HJNX7WNEX4RLHF6.html",
     "notVulnerable": [
       "1.27.0",
@@ -755,7 +755,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2024-34161",
     "title": "Memory disclosure in HTTP/3",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://mailman.nginx.org/pipermail/nginx-announce/2024/GMY32CSHFH6VFTN76HJNX7WNEX4RLHF6.html",
     "notVulnerable": [
       "1.27.0",
@@ -776,7 +776,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2024-24989",
     "title": "NULL pointer dereference in HTTP/3",
-    "severity": "major",
+    "severity": "",
     "advisoryUrl": "https://mailman.nginx.org/pipermail/nginx-announce/2024/NW6MNW34VZ6HDIHH5YFBIJYZJN7FGNAV.html",
     "notVulnerable": [
       "1.25.4"
@@ -792,7 +792,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2024-24990",
     "title": "Use-after-free in HTTP/3",
-    "severity": "major",
+    "severity": "",
     "advisoryUrl": "https://mailman.nginx.org/pipermail/nginx-announce/2024/NW6MNW34VZ6HDIHH5YFBIJYZJN7FGNAV.html",
     "notVulnerable": [
       "1.25.4"
@@ -808,7 +808,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2022-41741",
     "title": "Memory corruption in the ngx_http_mp4_module",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://mailman.nginx.org/pipermail/nginx-announce/2022/RBRRON6PYBJJM2XIAPQBFBVLR4Q6IHRA.html",
     "notVulnerable": [
       "1.23.2",
@@ -829,7 +829,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2022-41742",
     "title": "Memory disclosure in the ngx_http_mp4_module",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://mailman.nginx.org/pipermail/nginx-announce/2022/RBRRON6PYBJJM2XIAPQBFBVLR4Q6IHRA.html",
     "notVulnerable": [
       "1.23.2",
@@ -850,7 +850,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2021-23017",
     "title": "1-byte memory overwrite in resolver",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://mailman.nginx.org/pipermail/nginx-announce/2021/000300.html",
     "notVulnerable": [
       "1.21.0",
@@ -867,7 +867,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2019-9511",
     "title": "Excessive CPU usage in HTTP/2 with small window updates",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://mailman.nginx.org/pipermail/nginx-announce/2019/000249.html",
     "notVulnerable": [
       "1.17.3",
@@ -884,7 +884,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2019-9513",
     "title": "Excessive CPU usage in HTTP/2 with priority changes",
-    "severity": "low",
+    "severity": "",
     "advisoryUrl": "https://mailman.nginx.org/pipermail/nginx-announce/2019/000249.html",
     "notVulnerable": [
       "1.17.3",
@@ -901,7 +901,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2019-9516",
     "title": "Excessive memory usage in HTTP/2 with zero length headers",
-    "severity": "low",
+    "severity": "",
     "advisoryUrl": "https://mailman.nginx.org/pipermail/nginx-announce/2019/000249.html",
     "notVulnerable": [
       "1.17.3",
@@ -918,7 +918,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2018-16843",
     "title": "Excessive memory usage in HTTP/2",
-    "severity": "low",
+    "severity": "",
     "advisoryUrl": "https://mailman.nginx.org/pipermail/nginx-announce/2018/000220.html",
     "notVulnerable": [
       "1.15.6",
@@ -935,7 +935,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2018-16844",
     "title": "Excessive CPU usage in HTTP/2",
-    "severity": "low",
+    "severity": "",
     "advisoryUrl": "https://mailman.nginx.org/pipermail/nginx-announce/2018/000220.html",
     "notVulnerable": [
       "1.15.6",
@@ -952,7 +952,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2018-16845",
     "title": "Memory disclosure in the ngx_http_mp4_module",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://mailman.nginx.org/pipermail/nginx-announce/2018/000221.html",
     "notVulnerable": [
       "1.15.6",
@@ -973,7 +973,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2017-7529",
     "title": "Integer overflow in the range filter",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://mailman.nginx.org/pipermail/nginx-announce/2017/000200.html",
     "notVulnerable": [
       "1.13.3",
@@ -990,7 +990,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2016-4450",
     "title": "NULL pointer dereference while writing client request body",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://mailman.nginx.org/pipermail/nginx-announce/2016/000179.html",
     "notVulnerable": [
       "1.11.1",
@@ -1007,7 +1007,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2016-0742",
     "title": "Invalid pointer dereference in resolver",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://mailman.nginx.org/pipermail/nginx-announce/2016/000169.html",
     "notVulnerable": [
       "1.9.10",
@@ -1024,7 +1024,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2016-0746",
     "title": "Use-after-free during CNAME response processing in resolver",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://mailman.nginx.org/pipermail/nginx-announce/2016/000169.html",
     "notVulnerable": [
       "1.9.10",
@@ -1041,7 +1041,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2016-0747",
     "title": "Insufficient limits of CNAME resolution in resolver",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://mailman.nginx.org/pipermail/nginx-announce/2016/000169.html",
     "notVulnerable": [
       "1.9.10",
@@ -1058,7 +1058,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2014-3616",
     "title": "SSL session reuse vulnerability",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://mailman.nginx.org/pipermail/nginx-announce/2014/000147.html",
     "notVulnerable": [
       "1.7.5",
@@ -1075,7 +1075,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2014-3556",
     "title": "STARTTLS command injection",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://mailman.nginx.org/pipermail/nginx-announce/2014/000144.html",
     "notVulnerable": [
       "1.7.4",
@@ -1092,7 +1092,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2014-0133",
     "title": "SPDY heap buffer overflow",
-    "severity": "major",
+    "severity": "",
     "advisoryUrl": "https://mailman.nginx.org/pipermail/nginx-announce/2014/000135.html",
     "notVulnerable": [
       "1.5.12",
@@ -1109,7 +1109,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2014-0088",
     "title": "SPDY memory corruption",
-    "severity": "major",
+    "severity": "",
     "advisoryUrl": "https://mailman.nginx.org/pipermail/nginx-announce/2014/000132.html",
     "notVulnerable": [
       "1.5.11"
@@ -1125,7 +1125,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2013-4547",
     "title": "Request line parsing vulnerability",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://mailman.nginx.org/pipermail/nginx-announce/2013/000125.html",
     "notVulnerable": [
       "1.5.7",
@@ -1142,7 +1142,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2013-2070",
     "title": "Memory disclosure with specially crafted HTTP backend responses",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://mailman.nginx.org/pipermail/nginx-announce/2013/000114.html",
     "notVulnerable": [
       "1.5.0",
@@ -1164,7 +1164,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2013-2028",
     "title": "Stack-based buffer overflow with specially crafted request",
-    "severity": "major",
+    "severity": "",
     "advisoryUrl": "https://mailman.nginx.org/pipermail/nginx-announce/2013/000112.html",
     "notVulnerable": [
       "1.5.0",
@@ -1181,7 +1181,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2011-4963",
     "title": "Vulnerabilities with Windows directory aliases",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": "https://mailman.nginx.org/pipermail/nginx-announce/2012/000086.html",
     "notVulnerable": [
       "1.3.1",
@@ -1198,7 +1198,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2012-2089",
     "title": "Buffer overflow in the ngx_http_mp4_module",
-    "severity": "major",
+    "severity": "",
     "advisoryUrl": "https://mailman.nginx.org/pipermail/nginx-announce/2012/000080.html",
     "notVulnerable": [
       "1.1.19",
@@ -1219,7 +1219,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2012-1180",
     "title": "Memory disclosure with specially crafted backend responses",
-    "severity": "major",
+    "severity": "",
     "advisoryUrl": "https://mailman.nginx.org/pipermail/nginx-announce/2012/000076.html",
     "notVulnerable": [
       "1.1.17",
@@ -1236,7 +1236,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2011-4315",
     "title": "Buffer overflow in resolver",
-    "severity": "medium",
+    "severity": "",
     "advisoryUrl": null,
     "notVulnerable": [
       "1.1.8",
@@ -1253,7 +1253,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2010-2266",
     "title": "Vulnerabilities with invalid UTF-8 sequence on Windows",
-    "severity": "major",
+    "severity": "",
     "advisoryUrl": null,
     "notVulnerable": [
       "0.8.41",
@@ -1270,7 +1270,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2010-2263",
     "title": "Vulnerabilities with Windows file default stream",
-    "severity": "major",
+    "severity": "",
     "advisoryUrl": null,
     "notVulnerable": [
       "0.8.40",
@@ -1287,7 +1287,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CORE-2010-0121",
     "title": "Vulnerabilities with Windows 8.3 filename pseudonyms",
-    "severity": "major",
+    "severity": "",
     "advisoryUrl": null,
     "notVulnerable": [
       "0.8.33",
@@ -1304,7 +1304,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2009-3555",
     "title": "The renegotiation vulnerability in SSL protocol",
-    "severity": "major",
+    "severity": "",
     "advisoryUrl": null,
     "notVulnerable": [
       "0.8.23",
@@ -1321,7 +1321,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2009-3898",
     "title": "Directory traversal vulnerability",
-    "severity": "low",
+    "severity": "",
     "advisoryUrl": null,
     "notVulnerable": [
       "0.8.17",
@@ -1338,7 +1338,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2009-2629",
     "title": "Buffer underflow vulnerability",
-    "severity": "major",
+    "severity": "",
     "advisoryUrl": null,
     "notVulnerable": [
       "0.8.15",
@@ -1357,7 +1357,7 @@ export const ADVISORIES: Advisory[] = [
   {
     "id": "CVE-2009-3896",
     "title": "Null pointer dereference vulnerability",
-    "severity": "major",
+    "severity": "",
     "advisoryUrl": null,
     "notVulnerable": [
       "0.8.14",
