@@ -6,9 +6,10 @@
 // Usage: node scripts/update-nginx-advisories.mjs
 // Then run `npm test` and commit the regenerated file.
 
-import { writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { parseGenerated } from './diff-nginx-advisories.mjs';
 
 const ADVISORIES_URL = 'https://nginx.org/en/security_advisories.html';
 const DOWNLOAD_URL = 'https://nginx.org/en/download.html';
@@ -19,6 +20,24 @@ const decode = (s) => s
   .replace(/&quot;/g, '"').replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)));
 
 const text = (s) => decode(s.replace(/<[^>]+>/g, ' ')).replace(/[ \t]+/g, ' ').trim();
+
+const SEVERITIES = new Set(['major', 'medium', 'low']);
+
+/** nginx.org stopped printing "Severity:" in late 2026; anything missing or unknown is "unrated". */
+function normaliseSeverity(raw) {
+  const s = raw.trim().toLowerCase();
+  if (s === 'minor') return 'low';
+  return SEVERITIES.has(s) ? s : 'unrated';
+}
+
+/**
+ * Keeps the rating an advisory already had when the page no longer gives one, so a page
+ * that drops the "Severity:" line cannot wipe the ratings collected before.
+ */
+export function keepKnownSeverity(advisories, previous) {
+  const known = new Map(previous.filter((a) => SEVERITIES.has(a.severity)).map((a) => [a.id, a.severity]));
+  return advisories.map((a) => (a.severity === 'unrated' && known.has(a.id) ? { ...a, severity: known.get(a.id) } : a));
+}
 
 function parseRange(part) {
   const p = part.trim();
@@ -34,7 +53,7 @@ export function parseAdvisories(html) {
     const lines = raw.split(/<br\s*\/?>/i).map(text).filter(Boolean);
     const title = lines[0];
     const severityLine = lines.find((l) => /^Severity:/i.test(l)) ?? '';
-    const severity = severityLine.replace(/^Severity:\s*/i, '').trim().toLowerCase();
+    const severity = normaliseSeverity(severityLine.replace(/^Severity:\s*/i, ''));
     const ids = [...raw.matchAll(/\b(CVE-\d{4}-\d+|CORE-\d{4}-\d+)\b/g)].map((m) => m[1]);
     const advisoryUrl = raw.match(/<a href="([^"]+)">Advisory<\/a>/)?.[1] ?? null;
     const notVulnLine = lines.find((l) => /^Not vulnerable:/i.test(l)) ?? '';
@@ -51,7 +70,7 @@ export function parseAdvisories(html) {
     advisories.push({
       id: ids[ids.length - 1],
       title,
-      severity: severity === 'minor' ? 'low' : severity,
+      severity,
       advisoryUrl,
       notVulnerable,
       vulnerable,
@@ -73,7 +92,8 @@ async function main() {
     fetch(ADVISORIES_URL).then((r) => { if (!r.ok) throw new Error(`${ADVISORIES_URL}: ${r.status}`); return r.text(); }),
     fetch(DOWNLOAD_URL).then((r) => { if (!r.ok) throw new Error(`${DOWNLOAD_URL}: ${r.status}`); return r.text(); }),
   ]);
-  const advisories = parseAdvisories(advHtml);
+  const previous = existsSync(OUT) ? parseGenerated(readFileSync(OUT, 'utf8')).advisories : [];
+  const advisories = keepKnownSeverity(parseAdvisories(advHtml), previous);
   const latest = parseLatest(dlHtml);
   if (advisories.length < 50) throw new Error(`Only ${advisories.length} advisories parsed — page layout may have changed`);
 

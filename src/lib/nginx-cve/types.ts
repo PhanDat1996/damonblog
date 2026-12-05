@@ -1,7 +1,10 @@
 // lib/nginx-cve/types.ts
 
-/** Severity as published by nginx.org */
-export type AdvisorySeverity = "major" | "medium" | "low";
+/**
+ * Severity as nginx.org published it. nginx.org stopped printing a severity in late 2026, so advisories
+ * added after that are "unrated"; older entries keep the rating they had.
+ */
+export type AdvisorySeverity = "major" | "medium" | "low" | "unrated";
 
 export interface VersionSpan {
   from: string;
