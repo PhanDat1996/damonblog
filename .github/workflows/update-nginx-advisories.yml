@@ -1,14 +1,18 @@
 # Keeps the NGINX CVE checker (/tools/nginx-cve-checker) in sync with nginx.org.
-# Weekly, or on demand: Actions → "Update NGINX advisories" → Run workflow,
+# Daily, or on demand: Actions → "Update NGINX advisories" → Run workflow,
 # or `gh workflow run update-nginx-advisories.yml`.
 #
 # Opens/updates a PR from chore/nginx-advisories only when the advisory list or the
 # latest stable/mainline versions change; a date-only refresh is discarded.
+# The PR is merged by this workflow (which deploys the site) unless
+# scripts/diff-nginx-advisories.mjs finds something that needs review: removed
+# advisories, changed ratings, versions going backwards, or a new advisory title
+# with no FEATURES rule in cveAnalyzer.ts. Those PRs stay open with the reasons listed.
 name: Update NGINX advisories
 
 on:
   schedule:
-    - cron: '17 6 * * 1' # Mondays 06:17 UTC
+    - cron: '17 6 * * *' # daily 06:17 UTC
   workflow_dispatch:
 
 permissions:
@@ -56,6 +60,7 @@ jobs:
       - run: npm test
 
       - name: Open or update PR
+        id: pr
         if: steps.diff.outputs.changed == 'true'
         uses: peter-evans/create-pull-request@v7
         with:
@@ -67,3 +72,12 @@ jobs:
           body-path: ${{ runner.temp }}/pr-body.md
           author: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
           delete-branch: true
+
+      - name: Merge when nothing needs review
+        if: steps.diff.outputs.automerge == 'true' && steps.pr.outputs.pull-request-number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ steps.pr.outputs.pull-request-number }}
+        run: |
+          gh pr merge "$PR" --squash --delete-branch
+          echo "Merged #$PR (nothing needed review)." >> "$GITHUB_STEP_SUMMARY"

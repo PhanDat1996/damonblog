@@ -50,7 +50,7 @@ export interface CveAnalysisResult {
   message:        string;
 }
 
-const SEVERITY_ORDER: AdvisorySeverity[] = ["major", "medium", "low"];
+const SEVERITY_ORDER: AdvisorySeverity[] = ["major", "medium", "unrated", "low"];
 
 // ─── Version matching ─────────────────────────────────────────────────────────
 

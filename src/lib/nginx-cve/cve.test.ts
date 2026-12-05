@@ -6,7 +6,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { analyzeCVEs, isAffected, featureFor, facts, ADVISORIES, LATEST_MAINLINE_VERSION, LATEST_STABLE_VERSION } from './cveAnalyzer.ts';
-import { parseAdvisories } from '../../../scripts/update-nginx-advisories.mjs';
+import { parseAdvisories, keepKnownSeverity } from '../../../scripts/update-nginx-advisories.mjs';
+import { diffGenerated, reviewReasons } from '../../../scripts/diff-nginx-advisories.mjs';
 
 const adv = (id: string) => {
   const a = ADVISORIES.find((x) => x.id === id);
@@ -141,4 +142,30 @@ test('November 2026 advisories map to the feature they need, not to every build'
     'stream { server { listen 443 ssl; ssl_ocsp on; } }', 'http { server { listen 443 ssl; ssl_ocsp on; } }');
   // "HTTP/2 request injection in the ngx_http_proxy_module" must not hit the PROXY protocol rule
   assert.notEqual(featureFor(titled('HTTP/2 request injection in the ngx_http_proxy_module'))?.label, 'PROXY protocol (listen ... proxy_protocol)');
+});
+
+test('a page without "Severity:" lines keeps the ratings already collected', () => {
+  const html = `<ul><li><p>Old one<br><a href="https://example.test/a">Advisory</a><br>CVE-2026-1<br>Not vulnerable: 1.29.5+<br>Vulnerable: 1.3.0-1.29.4</p></li>
+    <li><p>New one<br><a href="https://example.test/b">Advisory</a><br>CVE-2026-2<br>Not vulnerable: 1.31.9+<br>Vulnerable: 1.25.0-1.31.8</p></li></ul>`;
+  const parsed = parseAdvisories(html);
+  assert.deepEqual(parsed.map((a: { severity: string }) => a.severity), ['unrated', 'unrated']);
+  const kept = keepKnownSeverity(parsed, [{ id: 'CVE-2026-1', severity: 'major' }]);
+  assert.deepEqual(kept.map((a: { severity: string }) => a.severity), ['major', 'unrated']);
+});
+
+test('the refresh is only auto-merged when nothing needs review', () => {
+  const file = (advisories: object[], mainline = '1.31.10', stable = '1.30.8') =>
+    `export const ADVISORIES_UPDATED = "2026-12-01";\nexport const LATEST_MAINLINE_VERSION = "${mainline}";\nexport const LATEST_STABLE_VERSION = "${stable}";\n\nexport const ADVISORIES: Advisory[] = ${JSON.stringify(advisories, null, 2)};\n`;
+  const a = (id: string, title: string, severity = 'medium') => ({ id, title, severity, advisoryUrl: null, notVulnerable: [], vulnerable: [{ from: '1.0.0', to: '1.31.9' }], windowsOnly: false });
+  const base = [a('CVE-1', 'Use-after-free in HTTP/3')];
+  const reasons = (before: string, after: string) => reviewReasons(diffGenerated(before, after), featureFor);
+
+  // A new advisory that maps to a feature: safe
+  assert.deepEqual(reasons(file(base), file([a('CVE-2', 'Buffer overflow in HTTP/2', 'unrated'), ...base], '1.31.11')), []);
+  // A new title with no FEATURES rule needs a look
+  assert.match(reasons(file(base), file([a('CVE-2', 'Something brand new', 'unrated'), ...base])).join(), /no feature rule/);
+  // Ratings wiped, advisories removed, versions going backwards: never merged blindly
+  assert.match(reasons(file(base), file([a('CVE-1', 'Use-after-free in HTTP/3', 'unrated')])).join(), /severity changed/);
+  assert.match(reasons(file([a('CVE-0', 'Use-after-free in HTTP/2'), ...base]), file(base)).join(), /disappeared/);
+  assert.match(reasons(file(base), file(base, '1.31.9')).join(), /mainline went backwards/);
 });
