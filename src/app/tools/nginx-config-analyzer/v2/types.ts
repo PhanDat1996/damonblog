@@ -109,7 +109,9 @@ export interface AnalysisResult {
 
 export interface SimulatorRequest {
   scheme: "http" | "https";
+  /** Host header; may carry a port ("example.com:8080") to test a non-default listener */
   host:   string;
+  /** Request target as sent by the client, query string included */
   path:   string;
   method: string;
 }
@@ -128,4 +130,16 @@ export interface SimulatorResult {
   warnings:          string[];
   matchPath:         string[];
   confidence:        MatchConfidence;
+  /** One-line summary of what NGINX does with the request */
+  outcome:           string;
+  /** Status code when NGINX answers itself (return, redirect, deny, 404) */
+  status?:           number;
+  /** URI after rewrites, the one location matching finally used */
+  finalUri?:         string;
+  /** Request URI NGINX sends to the upstream, when it can be worked out */
+  upstreamUri?:      string;
+  /** `server` lines of the upstream block proxy_pass points at */
+  upstreamServers?:  string[];
+  /** File path NGINX would serve for a static location */
+  staticPath?:       string;
 }
