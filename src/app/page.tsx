@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { getAllPosts } from '@/lib/posts';
 import { CATEGORIES } from '@/lib/categories';
 import PostCard from '@/components/PostCard';
+import GlobeSection from '@/components/home-globe/GlobeSection';
 import type { Category } from '@/types/post';
 import { jetbrainsMono } from '@/lib/fonts';
 
@@ -190,6 +191,16 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* ── Globe: topics as nodes around Saigon ─────────────────────── */}
+      <GlobeSection
+        topics={categoryCounts.map((c) => ({ slug: c.slug, label: c.label, count: c.count }))}
+        stats={[
+          { value: posts.length, label: 'posts' },
+          { value: labPosts.length, label: 'lab-tested' },
+          { value: TOOLS.length, label: 'free tools' },
+        ]}
+      />
 
       {/* ── Start here ───────────────────────────────────────────────── */}
       {featured.length > 0 && (
