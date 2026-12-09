@@ -502,7 +502,7 @@ export default function NginxConfigAnalyzerPage() {
                 Run test →
               </button>
               <p className="font-mono text-xs text-amber-300/80 border border-amber-500/15 bg-amber-500/5 rounded-lg px-3 py-2">
-                Simplified simulation: cannot emulate complex rewrites, variables, map/geo blocks, or Lua/njs.
+                Follows NGINX's server_name, location and rewrite order. It cannot see files on disk, the client IP, headers other than Host, map/geo blocks or Lua/njs. Put a port in Host (example.com:8080) to test another listener.
               </p>
               {simResult && (
                 <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-5 space-y-4">
@@ -514,6 +514,11 @@ export default function NginxConfigAnalyzerPage() {
                       : "border-zinc-600 bg-zinc-800 text-zinc-300"
                     }`}>{simResult.confidence} confidence</span>
                   </div>
+                  <div className={`rounded-lg border px-3 py-2 font-mono text-sm ${
+                    (simResult.status !== undefined && simResult.status >= 400) || !simResult.matched
+                      ? "border-red-500/20 bg-red-500/5 text-red-300"
+                      : "border-green-500/20 bg-green-500/5 text-green-300"
+                  }`}>{simResult.outcome}</div>
                   <div className="space-y-1">
                     {simResult.matchPath.map((step: string, i: number) => (
                       <div key={i} className="flex items-start gap-2 text-xs">
@@ -526,6 +531,18 @@ export default function NginxConfigAnalyzerPage() {
                     <div>
                       <p className={`${LABEL} mb-1`}>Proxy pass</p>
                       <code className="font-mono text-xs text-green-400 bg-zinc-950 border border-zinc-800 rounded px-2 py-1 block break-all">{simResult.proxyPass}</code>
+                      {simResult.upstreamUri && (
+                        <p className="mt-1 font-mono text-xs text-zinc-400">Upstream receives <span className="text-zinc-200">{simReq.method} {simResult.upstreamUri}</span></p>
+                      )}
+                      {simResult.upstreamServers && simResult.upstreamServers.length > 0 && (
+                        <p className="mt-1 font-mono text-xs text-zinc-400">Upstream servers: <span className="text-zinc-200">{simResult.upstreamServers.join(", ")}</span></p>
+                      )}
+                    </div>
+                  )}
+                  {simResult.staticPath && (
+                    <div>
+                      <p className={`${LABEL} mb-1`}>File on disk</p>
+                      <code className="font-mono text-xs text-green-400 bg-zinc-950 border border-zinc-800 rounded px-2 py-1 block break-all">{simResult.staticPath}</code>
                     </div>
                   )}
                   {simResult.appliedHeaders.length > 0 && (
@@ -541,11 +558,6 @@ export default function NginxConfigAnalyzerPage() {
                   {simResult.warnings.map((w: string, i: number) => (
                     <p key={i} className="rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2 font-mono text-xs text-amber-300/90">{w}</p>
                   ))}
-                  {!simResult.matched && (
-                    <div className="rounded-lg border border-red-500/20 bg-red-500/5 px-3 py-2 font-mono text-xs text-red-300">
-                      No matching server block found.
-                    </div>
-                  )}
                 </div>
               )}
             </div>
@@ -623,7 +635,7 @@ export default function NginxConfigAnalyzerPage() {
               { q: "Can it detect security issues?", a: "Yes — missing or silently dropped security headers (add_header inheritance), TLS misconfiguration, weak ciphers, autoindex exposure, unprotected dotfiles, alias path traversal, SSRF through proxy_pass variables, CRLF injection via $uri, and missing rate limits on login endpoints." },
               { q: "I pasted only a conf.d file. Why are some checks skipped?", a: "Without an http{} or events{} block the analyzer treats the input as a snippet and skips main/http-level checks such as worker_processes, logging and gzip. Settings from your nginx.conf are not visible, so paste nginx -T output for a complete picture." },
               { q: "Can it analyze reverse proxy configs?", a: "Yes. Proxy header rules only fire when proxy_pass is present. Upstream keepalive rules apply when upstream blocks exist. WebSocket header rules fire only when WebSocket-like routes are detected." },
-              { q: "How accurate is the request flow test?", a: "The simulator handles exact, prefix, ^~, regex, and default location matching with correct NGINX priority order. It cannot emulate complex rewrites, variable-based routing, map/geo lookups, or Lua/njs. Confidence level (definite/probable/uncertain) is shown with each result." },
+              { q: "How accurate is the request flow test?", a: "It follows the order NGINX uses: listen port, then server_name (exact, wildcard, regex, default_server), server-level return/rewrite/if, then location matching (exact, longest prefix, ^~, nested locations, regex in file order), rewrite last/break, allow/deny, limit_except, and finally proxy_pass, try_files or root/alias. It shows the URI the upstream receives. It cannot see files on disk, the client IP, request headers other than Host, map/geo lookups or Lua/njs; results that depend on them are marked probable or uncertain." },
             ] as { q: string; a: string }[]).map(({ q, a }) => (
               <details key={q} className="group rounded-xl border border-zinc-800 bg-zinc-900/40 overflow-hidden">
                 <summary className="flex items-center justify-between gap-4 px-5 py-4 cursor-pointer list-none font-mono text-sm font-medium text-zinc-200 hover:text-white transition-colors select-none">
