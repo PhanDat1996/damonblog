@@ -3,11 +3,113 @@
 
 import type { Advisory } from './types.ts';
 
-export const ADVISORIES_UPDATED = "2026-11-23";
-export const LATEST_MAINLINE_VERSION = "1.31.10";
-export const LATEST_STABLE_VERSION = "1.30.8";
+export const ADVISORIES_UPDATED = "2026-12-11";
+export const LATEST_MAINLINE_VERSION = "1.31.11";
+export const LATEST_STABLE_VERSION = "1.30.9";
 
 export const ADVISORIES: Advisory[] = [
+  {
+    "id": "CVE-2026-137663",
+    "title": "Use-after-free when discarding request body",
+    "severity": "unrated",
+    "advisoryUrl": "https://my.f5.com/manage/s/article/K000163952",
+    "notVulnerable": [
+      "1.31.11",
+      "1.30.9"
+    ],
+    "vulnerable": [
+      {
+        "from": "0.8.21",
+        "to": "1.31.10"
+      }
+    ],
+    "windowsOnly": false
+  },
+  {
+    "id": "CVE-2026-141128",
+    "title": "Segmentation fault in TLS 1.3 keepalive connections",
+    "severity": "unrated",
+    "advisoryUrl": "https://my.f5.com/manage/s/article/K000163953",
+    "notVulnerable": [
+      "1.31.11",
+      "1.30.9"
+    ],
+    "vulnerable": [
+      {
+        "from": "1.13.0",
+        "to": "1.31.10"
+      }
+    ],
+    "windowsOnly": false
+  },
+  {
+    "id": "CVE-2026-141132",
+    "title": "Buffer overflow when using underscores_in_headers",
+    "severity": "unrated",
+    "advisoryUrl": "https://my.f5.com/manage/s/article/K000163955",
+    "notVulnerable": [
+      "1.31.11",
+      "1.30.9"
+    ],
+    "vulnerable": [
+      {
+        "from": "1.23.0",
+        "to": "1.31.10"
+      }
+    ],
+    "windowsOnly": false
+  },
+  {
+    "id": "CVE-2026-141133",
+    "title": "Memory disclosure via $document_root",
+    "severity": "unrated",
+    "advisoryUrl": "https://my.f5.com/manage/s/article/K000163956",
+    "notVulnerable": [
+      "1.31.11",
+      "1.30.9"
+    ],
+    "vulnerable": [
+      {
+        "from": "0.7.44",
+        "to": "1.31.10"
+      }
+    ],
+    "windowsOnly": false
+  },
+  {
+    "id": "CVE-2026-141135",
+    "title": "Use-after-free in HTTP/3 with OCSP",
+    "severity": "unrated",
+    "advisoryUrl": "https://my.f5.com/manage/s/article/K000163957",
+    "notVulnerable": [
+      "1.31.11",
+      "1.30.9"
+    ],
+    "vulnerable": [
+      {
+        "from": "1.25.0",
+        "to": "1.31.10"
+      }
+    ],
+    "windowsOnly": false
+  },
+  {
+    "id": "CVE-2026-141138",
+    "title": "Buffer overflow in the ngx_http_mp4_module",
+    "severity": "unrated",
+    "advisoryUrl": "https://my.f5.com/manage/s/article/K000163958",
+    "notVulnerable": [
+      "1.31.11",
+      "1.30.9"
+    ],
+    "vulnerable": [
+      {
+        "from": "1.21.4",
+        "to": "1.31.10"
+      }
+    ],
+    "windowsOnly": false
+  },
   {
     "id": "CVE-2026-132779",
     "title": "Excessive CPU usage in TLS 1.3 with ssl_early_data",
